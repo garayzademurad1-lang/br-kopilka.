@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR Копилка</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--panel2:#1b2741;--text:#f4f7ff;--muted:#9eabc6;--accent:#75e0bd;--line:#2b3958;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#1c3150 0,transparent 34%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:22px 16px 50px}.hero{padding:22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#1b2b48,#121a2d)}
+h1{font-size:30px;margin:0 0 6px}.sub{color:var(--muted);margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{background:#0d1629a8;padding:13px;border-radius:14px}.stat small{display:block;color:var(--muted)}.stat b{font-size:20px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab,button{border:0;border-radius:12px;padding:11px 15px;background:var(--panel2);color:var(--text);font-weight:650;cursor:pointer}.tab.active,.primary{background:var(--accent);color:#092018}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.field{width:100%;background:#0c1426;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);outline:none;min-width:0}.field:focus{border-color:var(--accent)}label{font-size:12px;color:var(--muted);display:block;margin:10px 0 6px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}.item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{display:block}.muted{color:var(--muted);font-size:13px}.money{color:var(--accent);font-weight:750;white-space:nowrap}.progress{height:8px;background:#293653;border-radius:20px;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:var(--accent);width:0}.empty{color:var(--muted);text-align:center;padding:25px 8px}.danger{color:var(--red);background:#38202a}.tiny{padding:7px 10px;font-size:12px}.hidden{display:none!important}.notice{font-size:13px;color:var(--muted);line-height:1.5}.source a{color:var(--accent)}.amount{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}h1{font-size:25px}.item{align-items:flex-start}.item .row{flex:0 0 auto}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b1020">
+<link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body><main class="wrap">
+<section class="hero">
+<h1>🚘 BR Копилка</h1><p class="sub">Выбирай транспорт и скины Black Russia, задавай свою цену и копи на покупку.</p>
+<div class="stats">
+<div class="stat"><small>Всего целей</small><b id="count">0</b></div>
+<div class="stat"><small>Уже накоплено</small><b id="saved">0 ₽</b></div>
+<div class="stat"><small>Осталось накопить</small><b id="left">0 ₽</b></div>
+</div>
+</section>
+<nav>
+<button class="tab active" data-tab="cars">🚗 Машины</button><button class="tab" data-tab="skins">👕 Скины</button><button class="tab" data-tab="goals">⭐ Мои цели</button>
+</nav>
+<section id="catalog">
+<div class="panel">
+<h2 id="heading">Каталог машин</h2>
+<p class="notice">Выбери предмет из списка или добавь свой. Цены пустые — укажи рыночную цену сам.</p>
+<div class="toolbar"><input id="search" class="field" placeholder="Поиск по названию или ID"><button class="primary" id="addToggle">＋ Добавить</button></div>
+<div id="addForm" class="hidden">
+<div class="row"><div><label>Название</label><input id="newName" class="field" placeholder="Например, BMW M5"></div><div><label>ID (необязательно)</label><input id="newId" class="field" placeholder="ID"></div></div>
+<label>Категория</label><input id="newCat" class="field" placeholder="Например, седан / Black Pass">
+<button class="primary" style="margin-top:12px" id="saveNew">Добавить в каталог</button>
+</div>
+<div id="items"></div>
+</div>
+</section>
+<section id="goals" class="hidden">
+<div class="panel"><h2>Мои цели</h2><p class="notice">Открой цель, чтобы изменить цену или добавить накопления.</p><div id="goalItems"></div></div>
+</section>
+<section class="panel">
+<h3>📌 Как пользоваться</h3>
+<p class="notice">1. Выбери машину или скин и нажми «Добавить в цели».<br>2. Укажи цену, которую хочешь накопить.<br>3. Добавляй накопленные деньги — прогресс и остаток посчитаются автоматически.<br>4. Данные сохраняются в памяти этого браузера на устройстве.</p>
+<p class="notice source">Справочники для сверки названий: <a href="https://www.blackrussia.wiki/ru/cars" target="_blank" rel="noopener">каталог транспорта</a> · <a href="https://crmp.top/gaydy/black-russia-skiny/" target="_blank" rel="noopener">каталог скинов</a>. Списки обновляются, а состав предметов может отличаться после обновлений игры.</p>
+</section>
+</main>
+<script>
+const KEY='br_kopilka_v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{"cars":[],"skins":[],"goals":[]}');
+let tab='cars';
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('ru-RU').format(Math.max(0,Number(n)||0))+' ₽';
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function totals(){let g=state.goals;let saved=g.reduce((a,x)=>a+x.saved,0),price=g.reduce((a,x)=>a+x.price,0);$('count').textContent=g.length;$('saved').textContent=fmt(saved);$('left').textContent=fmt(Math.max(0,price-saved))}
+function addGoal(type,item){let found=state.goals.find(g=>g.type===type&&g.name===item.name&&g.id===item.id);if(found){alert('Эта цель уже добавлена!');return}let p=prompt('Введи желаемую цену в рублях:');if(p===null)return;let price=Math.max(0,Number(p.replace(/\s/g,''))||0);state.goals.push({type,name:item.name,id:item.id||'',cat:item.cat||'',price,saved:0});save();alert('Добавлено в «Мои цели»!')}
+function renderCatalog(){let list=state[tab];let q=$('search').value.trim().toLowerCase();$('heading').textContent=tab==='cars'?'Каталог машин':'Каталог скинов';$('items').innerHTML=list.filter(x=>(x.name+' '+x.id+' '+x.cat).toLowerCase().includes(q)).map((x,i)=>`<div class="item"><div><strong>${esc(x.name)}</strong><div class="muted">${x.id?'ID '+esc(x.id)+' · ':''}${esc(x.cat|| (tab==='cars'?'Транспорт':'Скин'))}</div></div><button class="primary tiny" data-add="${i}">Добавить в цели</button></div>`).join('')||'<div class="empty">Пока здесь нет предметов. Нажми «＋ Добавить», чтобы создать свой список.</div>';
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addGoal(tab,list[Number(b.dataset.add)]))}
+function renderGoals(){ $('goalItems').innerHTML=state.goals.map((g,i)=>{let pct=g.price?Math.min(100,g.saved/g.price*100):0;return `<div class="panel"><div class="item"><div><strong>${g.type==='cars'?'🚗':'👕'} ${esc(g.name)}</strong><div class="muted">${esc(g.cat)} ${g.id?'· ID '+esc(g.id):''}</div></div><button class="tiny danger" data-del="${i}">Удалить</button></div><div class="row"><div><label>Цена цели (₽)</label><input class="field" type="number" min="0" data-price="${i}" value="${g.price}"></div><div><label>Накоплено (₽)</label><input class="field" type="number" min="0" data-saved="${i}" value="${g.saved}"></div></div><div class="progress"><span style="width:${pct}%"></span></div><div class="row"><span class="muted">${pct.toFixed(1)}% накоплено</span><b class="money">Осталось: ${fmt(Math.max(0,g.price-g.saved))}</b></div></div>`}).join('')||'<div class="empty">Пока нет целей. Выбери машину или скин в каталоге.</div>';
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{state.goals.splice(+b.dataset.del,1);save()});
+document.querySelectorAll('[data-price]').forEach(b=>b.onchange=()=>{state.goals[+b.dataset.price].price=Math.max(0,Number(b.value)||0);save()});
+document.querySelectorAll('[data-saved]').forEach(b=>b.onchange=()=>{state.goals[+b.dataset.saved].saved=Math.max(0,Number(b.value)||0);save()})}
+function render(){totals();if(tab==='goals')renderGoals();else renderCatalog()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('catalog').classList.toggle('hidden',tab==='goals');$('goals').classList.toggle('hidden',tab!=='goals');render()});
+$('search').oninput=renderCatalog;
+$('addToggle').onclick=()=>$('addForm').classList.toggle('hidden');
+$('saveNew').onclick=()=>{let name=$('newName').value.trim();if(!name){alert('Введи название');return}state[tab].push({name,id:$('newId').value.trim(),cat:$('newCat').value.trim()});$('newName').value=$('newId').value=$('newCat').value='';$('addForm').classList.add('hidden');save()};
+render();
+</script><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
